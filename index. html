@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETH Trading Analysis System</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d19;color:#e8eefc;
+ font-family:Arial,sans-serif;padding:16px
+}
+header{padding:15px 0;border-bottom:1px solid #26334d}
+h1{font-size:23px;color:#42d9ff}
+h2{font-size:17px;color:#42d9ff}
+.sub{color:#8998b5;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.card{
+ background:#111b2e;border:1px solid #263650;
+ border-radius:12px;padding:15px;min-width:0
+}
+.value{font-size:22px;font-weight:bold;margin-top:10px}
+.green{color:#22d69a}
+.red{color:#ff6578}
+button{
+ background:#087fae;color:white;border:0;
+ border-radius:8px;padding:12px;width:100%;
+ font-weight:bold;margin-top:10px
+}
+select{background:#182640;color:white;padding:10px;border:0;border-radius:7px}
+.full{margin-top:14px}
+ul{padding-left:20px;line-height:2}
+footer{color:#8795ad;font-size:11px;margin-top:25px}
+@media(max-width:350px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>⚡ ETH INSTITUTIONAL DESK</h1>
+<div class="sub">ETHUSDT | SMC ANALYSIS | DEMO MODE</div>
+</header>
+
+<div class="grid">
+<div class="card">
+<div class="sub">MARKET PRICE</div>
+<div class="value" id="price">$3,000.00</div>
+<div class="sub">Sample price - Not live</div>
+</div>
+
+<div class="card">
+<div class="sub">MARKET MODE</div>
+<div class="value green">DEMO</div>
+<div class="sub">Educational analysis</div>
+</div>
+
+<div class="card">
+<div class="sub">TIMEFRAME</div>
+<select id="tf">
+<option>15 Minutes</option>
+<option>1 Hour</option>
+<option>4 Hours</option>
+<option>1 Day</option>
+</select>
+</div>
+
+<div class="card">
+<div class="sub">MARKET BIAS</div>
+<div class="value" id="bias">NEUTRAL</div>
+<div class="sub">Sample indicator</div>
+</div>
+</div>
+
+<div class="card full">
+<h2>📊 SMC ANALYSIS</h2>
+<ul>
+<li>Market Structure: <b id="structure">Range</b></li>
+<li>Liquidity: <b>Not detected</b></li>
+<li>Order Block: <b>Pending analysis</b></li>
+<li>Fair Value Gap: <b>Pending analysis</b></li>
+<li>Break of Structure: <b>Not confirmed</b></li>
+<li>Change of Character: <b>Not confirmed</b></li>
+</ul>
+</div>
+
+<div class="card full">
+<h2>🧠 ANALYSIS DESK</h2>
+<button onclick="analyze()">RUN DEMO ANALYSIS</button>
+<div id="result" class="sub" style="margin-top:15px">
+Waiting for analysis...
+</div>
+</div>
+
+<div class="card full">
+<h2>💼 PAPER TRADING</h2>
+<div class="sub">Virtual balance</div>
+<div class="value green" id="balance">$10,000</div>
+<button onclick="demoTrade('BUY')">DEMO BUY</button>
+<button onclick="demoTrade('SELL')">DEMO SELL</button>
+<div id="tradeResult" class="sub"></div>
+</div>
+
+<footer>
+ETH INSTITUTIONAL DESK | Version 1.0<br>
+Educational Demo Only. No real orders are placed.
+</footer>
+
+<script>
+let balance=10000;
+
+function analyze(){
+ document.getElementById("result").innerHTML=
+ "Demo analysis completed.<br>"+
+ "Market Structure: Range<br>"+
+ "Liquidity: Awaiting confirmation<br>"+
+ "SMC Signal: No confirmed setup.";
+}
+
+function demoTrade(side){
+ document.getElementById("tradeResult").innerText=
+ side+" selected in educational demo mode. No real trade executed.";
+ document.getElementById("balance").innerText=
+ "$"+balance.toLocaleString("en-US");
+}
+
+document.getElementById("tf").addEventListener("change",function(){
+ document.getElementById("result").innerText=
+ "Selected timeframe: "+this.value+
+ ". Demo data only.";
+});
+</script>
+
+</body>
+</html>
