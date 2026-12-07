@@ -3,132 +3,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ETH Trading Analysis System</title>
+<title>NEXUS AI Trading Desk</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#080d19;color:#e8eefc;
- font-family:Arial,sans-serif;padding:16px
-}
-header{padding:15px 0;border-bottom:1px solid #26334d}
-h1{font-size:23px;color:#42d9ff}
-h2{font-size:17px;color:#42d9ff}
-.sub{color:#8998b5;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
-.card{
- background:#111b2e;border:1px solid #263650;
- border-radius:12px;padding:15px;min-width:0
-}
+body{margin:0;background:#080d19;color:#e8efff;font-family:Arial,sans-serif;padding:16px}
+header{border-bottom:1px solid #263650;padding:15px 0}
+h1{color:#42d9ff;font-size:25px;margin:5px 0}
+.sub{color:#91a5c5;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
+.card{background:#111c30;border:1px solid #263c5c;border-radius:12px;padding:15px}
+.card small{color:#8da5c9}
 .value{font-size:22px;font-weight:bold;margin-top:10px}
-.green{color:#22d69a}
-.red{color:#ff6578}
-button{
- background:#087fae;color:white;border:0;
- border-radius:8px;padding:12px;width:100%;
- font-weight:bold;margin-top:10px
-}
-select{background:#182640;color:white;padding:10px;border:0;border-radius:7px}
-.full{margin-top:14px}
-ul{padding-left:20px;line-height:2}
-footer{color:#8795ad;font-size:11px;margin-top:25px}
-@media(max-width:350px){.grid{grid-template-columns:1fr}}
+.green{color:#35e6a0}.blue{color:#42d9ff}.yellow{color:#ffca58}
+h2{font-size:17px;color:#42d9ff;margin-top:25px}
+.agent{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dot{color:#35e6a0}
+button{background:#087eae;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin:5px 3px;cursor:pointer}
+button:active{opacity:.7}
+select{background:#111c30;color:white;padding:10px;border:1px solid #263c5c;border-radius:8px}
+#log{height:150px;overflow:auto;font-size:12px;color:#a9c2e8;line-height:1.8}
+footer{color:#7389a9;font-size:11px;margin-top:25px}
 </style>
 </head>
 <body>
 
 <header>
-<h1>⚡ ETH INSTITUTIONAL DESK</h1>
-<div class="sub">ETHUSDT | SMC ANALYSIS | DEMO MODE</div>
+<div class="sub">AUTONOMOUS AI RESEARCH TERMINAL</div>
+<h1>◆ NEXUS AI TRADING DESK</h1>
+<div class="sub">7-Agent Intelligence System | DEMO MODE</div>
 </header>
 
 <div class="grid">
 <div class="card">
-<div class="sub">MARKET PRICE</div>
-<div class="value" id="price">$3,000.00</div>
-<div class="sub">Sample price - Not live</div>
+<small>DEMO CAPITAL</small>
+<div class="value green">10,000 USDT</div>
+</div>
+<div class="card">
+<small>MARKET MODE</small>
+<div class="value blue">SYNTHETIC</div>
+</div>
+<div class="card">
+<small>BTC PRICE (DEMO)</small>
+<div class="value" id="btc">90,000</div>
+</div>
+<div class="card">
+<small>ETH PRICE (DEMO)</small>
+<div class="value" id="eth">3,000</div>
+</div>
 </div>
 
-<div class="card">
-<div class="sub">MARKET MODE</div>
-<div class="value green">DEMO</div>
-<div class="sub">Educational analysis</div>
-</div>
-
-<div class="card">
-<div class="sub">TIMEFRAME</div>
+<h2>MARKET CONTROL</h2>
+<select id="pair">
+<option>BTCUSDT</option>
+<option>ETHUSDT</option>
+</select>
 <select id="tf">
 <option>15 Minutes</option>
 <option>1 Hour</option>
 <option>4 Hours</option>
-<option>1 Day</option>
 </select>
-</div>
-
 <div class="card">
-<div class="sub">MARKET BIAS</div>
-<div class="value" id="bias">NEUTRAL</div>
-<div class="sub">Sample indicator</div>
-</div>
-</div>
-
-<div class="card full">
-<h2>📊 SMC ANALYSIS</h2>
-<ul>
-<li>Market Structure: <b id="structure">Range</b></li>
-<li>Liquidity: <b>Not detected</b></li>
-<li>Order Block: <b>Pending analysis</b></li>
-<li>Fair Value Gap: <b>Pending analysis</b></li>
-<li>Break of Structure: <b>Not confirmed</b></li>
-<li>Change of Character: <b>Not confirmed</b></li>
-</ul>
+<div class="sub">SYNTHETIC MARKET STATUS</div>
+<div class="value green" id="market">RUNNING</div>
+<p class="sub">Educational simulation. Not connected to a live exchange.</p>
 </div>
 
-<div class="card full">
-<h2>🧠 ANALYSIS DESK</h2>
-<button onclick="analyze()">RUN DEMO ANALYSIS</button>
-<div id="result" class="sub" style="margin-top:15px">
-Waiting for analysis...
-</div>
+<h2>7 AI AGENTS</h2>
+<div class="grid" id="agents">
+<div class="card agent">1. Market Structure <span class="dot">● READY</span></div>
+<div class="card agent">2. Liquidity Sweep <span class="dot">● READY</span></div>
+<div class="card agent">3. Order Block <span class="dot">● READY</span></div>
+<div class="card agent">4. Fair Value Gap <span class="dot">● READY</span></div>
+<div class="card agent">5. Volume Analysis <span class="dot">● READY</span></div>
+<div class="card agent">6. Risk Management <span class="dot">● READY</span></div>
+<div class="card agent">7. Master Decision <span class="dot">● READY</span></div>
 </div>
 
-<div class="card full">
-<h2>💼 PAPER TRADING</h2>
-<div class="sub">Virtual balance</div>
-<div class="value green" id="balance">$10,000</div>
-<button onclick="demoTrade('BUY')">DEMO BUY</button>
-<button onclick="demoTrade('SELL')">DEMO SELL</button>
-<div id="tradeResult" class="sub"></div>
+<h2>AI MARKET ANALYSIS</h2>
+<div class="card">
+<div class="sub">MASTER AGENT REPORT</div>
+<div class="value yellow" id="signal">WAITING</div>
+<p id="report">Generate a demo analysis to see a simulated market report.</p>
+<button onclick="analyze()">GENERATE AI ANALYSIS</button>
 </div>
+
+<h2>DEMO ACTIVITY LOG</h2>
+<div class="card" id="log">NEXUS SYSTEM INITIALIZED<br>7 Agents loaded<br>Demo mode active</div>
 
 <footer>
-ETH INSTITUTIONAL DESK | Version 1.0<br>
-Educational Demo Only. No real orders are placed.
+NEXUS AI TRADING DESK V2<br>
+Educational simulator only. No live trading, financial advice or guaranteed predictions.
 </footer>
 
 <script>
-let balance=10000;
+let btc=90000,eth=3000;
+function update(){
+btc+=(Math.random()-.48)*100;
+eth+=(Math.random()-.48)*5;
+document.getElementById("btc").textContent=btc.toFixed(2);
+document.getElementById("eth").textContent=eth.toFixed(2);
+}
+setInterval(update,2000);
 
 function analyze(){
- document.getElementById("result").innerHTML=
- "Demo analysis completed.<br>"+
- "Market Structure: Range<br>"+
- "Liquidity: Awaiting confirmation<br>"+
- "SMC Signal: No confirmed setup.";
+const names=["Market Structure","Liquidity Sweep","Order Block","Fair Value Gap","Volume Analysis","Risk Management","Master Decision"];
+const signals=["BULLISH SETUP (SIMULATED)","BEARISH SETUP (SIMULATED)","NO CLEAR SETUP"];
+const result=signals[Math.floor(Math.random()*signals.length)];
+document.getElementById("signal").textContent=result;
+document.getElementById("report").textContent=
+"Selected pair: "+document.getElementById("pair").value+
+". Timeframe: "+document.getElementById("tf").value+
+". This is a randomly generated educational demonstration, not a real market analysis or verified AI prediction.";
+const log=document.getElementById("log");
+log.innerHTML=new Date().toLocaleTimeString()+" — Analysis generated<br>"+names.map(n=>"● "+n+" : DEMO CHECK COMPLETE").join("<br>")+"<br>"+log.innerHTML;
 }
-
-function demoTrade(side){
- document.getElementById("tradeResult").innerText=
- side+" selected in educational demo mode. No real trade executed.";
- document.getElementById("balance").innerText=
- "$"+balance.toLocaleString("en-US");
-}
-
-document.getElementById("tf").addEventListener("change",function(){
- document.getElementById("result").innerText=
- "Selected timeframe: "+this.value+
- ". Demo data only.";
-});
 </script>
-
 </body>
 </html>
