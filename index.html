@@ -1,122 +1,349 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXUS AI Trading Desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS AI Trading Desk V3</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d19;color:#e8efff;font-family:Arial,sans-serif;padding:16px}
-header{border-bottom:1px solid #263650;padding:15px 0}
-h1{color:#42d9ff;font-size:25px;margin:5px 0}
-.sub{color:#91a5c5;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:18px 0}
-.card{background:#111c30;border:1px solid #263c5c;border-radius:12px;padding:15px}
-.card small{color:#8da5c9}
-.value{font-size:22px;font-weight:bold;margin-top:10px}
-.green{color:#35e6a0}.blue{color:#42d9ff}.yellow{color:#ffca58}
-h2{font-size:17px;color:#42d9ff;margin-top:25px}
-.agent{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.dot{color:#35e6a0}
-button{background:#087eae;color:white;border:0;padding:12px 16px;border-radius:8px;font-weight:bold;margin:5px 3px;cursor:pointer}
-button:active{opacity:.7}
-select{background:#111c30;color:white;padding:10px;border:1px solid #263c5c;border-radius:8px}
-#log{height:150px;overflow:auto;font-size:12px;color:#a9c2e8;line-height:1.8}
-footer{color:#7389a9;font-size:11px;margin-top:25px}
+body{margin:0;padding:14px;background:#080d19;color:#e8efff;font-family:Arial}
+header{padding:14px 0;border-bottom:1px solid #263650}
+h1{font-size:23px;color:#42d9ff;margin:8px 0}
+h2{font-size:16px;color:#42d9ff;margin:22px 0 10px}
+small,.muted{color:#91a5c5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.card{background:#111c30;border:1px solid #263c5c;border-radius:11px;padding:13px;min-width:0}
+.value{font-size:21px;font-weight:bold;margin-top:9px;overflow-wrap:anywhere}
+.green{color:#35e6a0}
+.red{color:#ff737e}
+.blue{color:#42d9ff}
+.yellow{color:#ffca58}
+select,button{background:#14243d;color:white;border:1px solid #365174;padding:11px;border-radius:7px;margin:4px}
+button{background:#087eae;font-weight:bold}
+.controls{display:flex;flex-wrap:wrap;gap:5px}
+#chart{width:100%;height:230px;background:#091321;border-radius:8px}
+.agent{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #263650;font-size:13px}
+#report{line-height:1.7;font-size:13px}
+#log{font-size:12px;line-height:1.8;max-height:120px;overflow:auto}
+.status{font-size:12px;color:#35e6a0}
+footer{font-size:11px;color:#8295b2;margin-top:25px}
 </style>
 </head>
 <body>
 
 <header>
-<div class="sub">AUTONOMOUS AI RESEARCH TERMINAL</div>
-<h1>◆ NEXUS AI TRADING DESK</h1>
-<div class="sub">7-Agent Intelligence System | DEMO MODE</div>
+<small>NEXUS AUTONOMOUS RESEARCH TERMINAL</small>
+<h1>◆ NEXUS AI TRADING DESK V3</h1>
+<div class="status" id="connection">CONNECTING TO MARKET DATA...</div>
 </header>
 
 <div class="grid">
+<div class="card">
+<small>LIVE MARKET PRICE</small>
+<div class="value blue" id="price">Loading...</div>
+<div class="muted" id="symbol">BTCUSDT</div>
+</div>
+<div class="card">
+<small>24H CHANGE</small>
+<div class="value" id="change">--</div>
+<small>Exchange market data</small>
+</div>
 <div class="card">
 <small>DEMO CAPITAL</small>
 <div class="value green">10,000 USDT</div>
 </div>
 <div class="card">
-<small>MARKET MODE</small>
-<div class="value blue">SYNTHETIC</div>
-</div>
-<div class="card">
-<small>BTC PRICE (DEMO)</small>
-<div class="value" id="btc">90,000</div>
-</div>
-<div class="card">
-<small>ETH PRICE (DEMO)</small>
-<div class="value" id="eth">3,000</div>
+<small>TRADING MODE</small>
+<div class="value yellow">PAPER ONLY</div>
 </div>
 </div>
 
 <h2>MARKET CONTROL</h2>
+<div class="controls">
 <select id="pair">
-<option>BTCUSDT</option>
-<option>ETHUSDT</option>
+<option value="BTCUSDT">BTCUSDT</option>
+<option value="ETHUSDT">ETHUSDT</option>
 </select>
 <select id="tf">
-<option>15 Minutes</option>
-<option>1 Hour</option>
-<option>4 Hours</option>
+<option value="15m">15 Minutes</option>
+<option value="1h">1 Hour</option>
+<option value="4h">4 Hours</option>
 </select>
+<button onclick="loadMarket()">REFRESH DATA</button>
+</div>
+
+<h2>LIVE CANDLESTICK CHART</h2>
 <div class="card">
-<div class="sub">SYNTHETIC MARKET STATUS</div>
-<div class="value green" id="market">RUNNING</div>
-<p class="sub">Educational simulation. Not connected to a live exchange.</p>
+<canvas id="chart"></canvas>
+<div class="muted" id="chartinfo">Waiting for candles...</div>
 </div>
 
-<h2>7 AI AGENTS</h2>
-<div class="grid" id="agents">
-<div class="card agent">1. Market Structure <span class="dot">● READY</span></div>
-<div class="card agent">2. Liquidity Sweep <span class="dot">● READY</span></div>
-<div class="card agent">3. Order Block <span class="dot">● READY</span></div>
-<div class="card agent">4. Fair Value Gap <span class="dot">● READY</span></div>
-<div class="card agent">5. Volume Analysis <span class="dot">● READY</span></div>
-<div class="card agent">6. Risk Management <span class="dot">● READY</span></div>
-<div class="card agent">7. Master Decision <span class="dot">● READY</span></div>
-</div>
-
-<h2>AI MARKET ANALYSIS</h2>
+<h2>SMART MONEY CONCEPTS</h2>
+<div class="grid">
 <div class="card">
-<div class="sub">MASTER AGENT REPORT</div>
-<div class="value yellow" id="signal">WAITING</div>
-<p id="report">Generate a demo analysis to see a simulated market report.</p>
-<button onclick="analyze()">GENERATE AI ANALYSIS</button>
+<small>MARKET STRUCTURE</small>
+<div class="value blue" id="structure">--</div>
+</div>
+<div class="card">
+<small>LIQUIDITY SWEEP</small>
+<div class="value yellow" id="sweep">--</div>
+</div>
+<div class="card">
+<small>FAIR VALUE GAP</small>
+<div class="value blue" id="fvg">--</div>
+</div>
+<div class="card">
+<small>ORDER BLOCK</small>
+<div class="value yellow" id="ob">--</div>
+</div>
 </div>
 
-<h2>DEMO ACTIVITY LOG</h2>
-<div class="card" id="log">NEXUS SYSTEM INITIALIZED<br>7 Agents loaded<br>Demo mode active</div>
+<h2>7 AI RESEARCH AGENTS</h2>
+<div class="card" id="agents">
+<div class="agent">1. Market Data <span>WAITING</span></div>
+<div class="agent">2. Structure Analysis <span>WAITING</span></div>
+<div class="agent">3. Liquidity Analysis <span>WAITING</span></div>
+<div class="agent">4. FVG Analysis <span>WAITING</span></div>
+<div class="agent">5. Order Block Analysis <span>WAITING</span></div>
+<div class="agent">6. Volume Analysis <span>WAITING</span></div>
+<div class="agent">7. Master Research <span>WAITING</span></div>
+</div>
+
+<h2>MASTER ANALYSIS REPORT</h2>
+<div class="card">
+<div class="value yellow" id="signal">WAITING FOR DATA</div>
+<p id="report">Market data मिळाल्यानंतर नियमांवर आधारित शैक्षणिक विश्लेषण येथे दिसेल.</p>
+</div>
+
+<h2>ACTIVITY LOG</h2>
+<div class="card" id="log">NEXUS V3 initialized.</div>
 
 <footer>
-NEXUS AI TRADING DESK V2<br>
-Educational simulator only. No live trading, financial advice or guaranteed predictions.
+NEXUS AI TRADING DESK V3<br>
+Public exchange data. Rule-based educational SMC research.<br>
+No real orders. No guaranteed predictions. Not financial advice.
 </footer>
 
 <script>
-let btc=90000,eth=3000;
-function update(){
-btc+=(Math.random()-.48)*100;
-eth+=(Math.random()-.48)*5;
-document.getElementById("btc").textContent=btc.toFixed(2);
-document.getElementById("eth").textContent=eth.toFixed(2);
-}
-setInterval(update,2000);
+const API="https://data-api.binance.vision/api/v3";
+let candles=[];
+let busy=false;
 
-function analyze(){
-const names=["Market Structure","Liquidity Sweep","Order Block","Fair Value Gap","Volume Analysis","Risk Management","Master Decision"];
-const signals=["BULLISH SETUP (SIMULATED)","BEARISH SETUP (SIMULATED)","NO CLEAR SETUP"];
-const result=signals[Math.floor(Math.random()*signals.length)];
-document.getElementById("signal").textContent=result;
-document.getElementById("report").textContent=
-"Selected pair: "+document.getElementById("pair").value+
-". Timeframe: "+document.getElementById("tf").value+
-". This is a randomly generated educational demonstration, not a real market analysis or verified AI prediction.";
-const log=document.getElementById("log");
-log.innerHTML=new Date().toLocaleTimeString()+" — Analysis generated<br>"+names.map(n=>"● "+n+" : DEMO CHECK COMPLETE").join("<br>")+"<br>"+log.innerHTML;
+const $=id=>document.getElementById(id);
+
+function log(message){
+$("log").innerHTML=new Date().toLocaleTimeString()+" — "+message+"<br>"+$("log").innerHTML;
 }
+
+function setAgent(index,status){
+const rows=$("agents").children;
+if(rows[index]){
+rows[index].lastElementChild.textContent=status;
+rows[index].lastElementChild.style.color="#35e6a0";
+}
+}
+
+async function getJSON(url){
+const response=await fetch(url);
+if(!response.ok)throw new Error("Market API error "+response.status);
+return response.json();
+}
+
+async function loadMarket(){
+if(busy)return;
+busy=true;
+const pair=$("pair").value;
+const tf=$("tf").value;
+
+try{
+$("connection").textContent="FETCHING LIVE DATA...";
+
+const [ticker,stats,raw]=await Promise.all([
+getJSON(API+"/ticker/price?symbol="+pair),
+getJSON(API+"/ticker/24hr?symbol="+pair),
+getJSON(API+"/klines?symbol="+pair+"&interval="+tf+"&limit=100")
+]);
+
+const price=Number(ticker.price);
+const change=Number(stats.priceChangePercent);
+
+$("price").textContent=price.toLocaleString("en-US",{maximumFractionDigits:2});
+$("change").textContent=change.toFixed(2)+"%";
+$("change").className="value "+(change>=0?"green":"red");
+$("symbol").textContent=pair;
+$("connection").textContent="● LIVE DATA CONNECTED";
+$("connection").style.color="#35e6a0";
+
+candles=raw.map(x=>({
+time:x[0],
+open:+x[1],
+high:+x[2],
+low:+x[3],
+close:+x[4],
+volume:+x[5]
+}));
+
+drawChart();
+analyzeSMC();
+log(pair+" market data updated");
+}catch(error){
+$("connection").textContent="DATA CONNECTION ERROR";
+$("connection").style.color="#ff737e";
+$("report").textContent="Live data मिळवता आले नाही. इंटरनेट किंवा API उपलब्धता तपासा. "+error.message;
+log("Connection error: "+error.message);
+}finally{
+busy=false;
+}
+}
+
+function pivots(data){
+const highs=[],lows=[];
+for(let i=3;i<data.length-3;i++){
+let high=true,low=true;
+for(let j=1;j<=3;j++){
+if(data[i].high<=data[i-j].high||data[i].high<=data[i+j].high)high=false;
+if(data[i].low>=data[i-j].low||data[i].low>=data[i+j].low)low=false;
+}
+if(high)highs.push({index:i,price:data[i].high});
+if(low)lows.push({index:i,price:data[i].low});
+}
+return {highs,lows};
+}
+
+function analyzeSMC(){
+if(candles.length<20)return;
+
+const p=pivots(candles);
+const last=candles[candles.length-1];
+const previous=candles[candles.length-2];
+
+let structure="RANGING";
+if(p.highs.length>=2&&p.lows.length>=2){
+const h1=p.highs[p.highs.length-2].price;
+const h2=p.highs[p.highs.length-1].price;
+const l1=p.lows[p.lows.length-2].price;
+const l2=p.lows[p.lows.length-1].price;
+
+if(h2>h1&&l2>l1)structure="HH / HL";
+else if(h2<h1&&l2<l1)structure="LH / LL";
+}
+$("structure").textContent=structure;
+
+let sweep="NOT DETECTED";
+const sh=p.highs[p.highs.length-1];
+const sl=p.lows[p.lows.length-1];
+
+if(sh&&last.high>sh.price&&last.close<sh.price)
+sweep="HIGH SWEEP";
+else if(sl&&last.low<sl.price&&last.close>sl.price)
+sweep="LOW SWEEP";
+
+$("sweep").textContent=sweep;
+
+let gap="NOT DETECTED";
+for(let i=candles.length-1;i>=2;i--){
+const a=candles[i-2],c=candles[i];
+if(c.low>a.high){
+gap="BULLISH FVG";
+break;
+}
+if(c.high<a.low){
+gap="BEARISH FVG";
+break;
+}
+}
+$("fvg").textContent=gap;
+
+let ob="NO CLEAR CANDIDATE";
+if(p.highs.length&&last.close>p.highs[p.highs.length-1].price){
+for(let i=candles.length-2;i>=Math.max(0,candles.length-12);i--){
+if(candles[i].close<candles[i].open){
+ob="BULLISH OB CANDIDATE";
+break;
+}
+}
+}else if(p.lows.length&&last.close<p.lows[p.lows.length-1].price){
+for(let i=candles.length-2;i>=Math.max(0,candles.length-12);i--){
+if(candles[i].close>candles[i].open){
+ob="BEARISH OB CANDIDATE";
+break;
+}
+}
+}
+$("ob").textContent=ob;
+
+const volumeAvg=candles.slice(-21,-1).reduce((s,c)=>s+c.volume,0)/20;
+const volumeState=last.volume>volumeAvg*1.5?"HIGHER THAN AVERAGE":"NORMAL";
+const structureState=structure!=="RANGING"?"CALCULATED":"NO CLEAR TREND";
+
+setAgent(0,"CONNECTED");
+setAgent(1,structureState);
+setAgent(2,sweep);
+setAgent(3,gap);
+setAgent(4,ob);
+setAgent(5,volumeState);
+setAgent(6,"RESEARCH ONLY");
+
+let findings=[
+"Structure: "+structure,
+"Liquidity: "+sweep,
+"FVG: "+gap,
+"Order Block: "+ob,
+"Volume: "+volumeState,
+"Last candle close: "+last.close
+];
+
+$("signal").textContent="RESEARCH COMPLETE";
+$("report").textContent=findings.join(" | ")+". हे नियमांवर आधारित प्राथमिक निरीक्षण आहे. हे BUY/SELL संकेत किंवा भविष्यवाणी नाही.";
+$("chartinfo").textContent="100 candles | "+$("pair").value+" | "+$("tf").value;
+}
+
+function drawChart(){
+const canvas=$("chart");
+const rect=canvas.getBoundingClientRect();
+const dpr=window.devicePixelRatio||1;
+canvas.width=rect.width*dpr;
+canvas.height=230*dpr;
+const ctx=canvas.getContext("2d");
+ctx.scale(dpr,dpr);
+
+const w=rect.width,h=230;
+ctx.clearRect(0,0,w,h);
+if(!candles.length)return;
+
+const data=candles.slice(-55);
+const max=Math.max(...data.map(c=>c.high));
+const min=Math.min(...data.map(c=>c.low));
+const range=max-min||1;
+const y=price=>h-12-(price-min)/range*(h-24);
+const step=w/data.length;
+
+data.forEach((c,i)=>{
+const x=i*step+step/2;
+const up=c.close>=c.open;
+ctx.strokeStyle=up?"#35e6a0":"#ff737e";
+ctx.fillStyle=ctx.strokeStyle;
+ctx.lineWidth=1;
+ctx.beginPath();
+ctx.moveTo(x,y(c.high));
+ctx.lineTo(x,y(c.low));
+ctx.stroke();
+const top=y(Math.max(c.open,c.close));
+const bottom=y(Math.min(c.open,c.close));
+ctx.fillRect(x-step*.3,top,Math.max(2,step*.6),Math.max(1,bottom-top));
+});
+ctx.fillStyle="#91a5c5";
+ctx.font="10px Arial";
+ctx.fillText(max.toFixed(2),4,12);
+ctx.fillText(min.toFixed(2),4,h-3);
+}
+
+$("pair").addEventListener("change",loadMarket);
+$("tf").addEventListener("change",loadMarket);
+window.addEventListener("resize",drawChart);
+
+loadMarket();
+setInterval(loadMarket,30000);
 </script>
 </body>
 </html>
